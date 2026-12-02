@@ -13,19 +13,19 @@ public class User {
     @Column(name = "user_id")
     private int userID;
     @Column(name = "last_name")
-    private String LastName;
+    private String lastName;
     @Column(name = "first_name")
-    private String FirstName;
+    private String firstName;
     @Column(name = "user_name")
-    private String UserName;
+    private String userName;
     @Column(name = "password", length = 512)
-    private String Password;
+    private String password;
     @Column(name = "gender")
-    private char Gender;
+    private char gender;
     @Column(name = "email")
-    private String Email;
+    private String email;
     @Column(name = "phone_number")
-    private String PhoneNumber;
+    private String phoneNumber;
     @Column(name = "billing_address")
     private String billingAddress;
     @Column(name = "shipping_address")
