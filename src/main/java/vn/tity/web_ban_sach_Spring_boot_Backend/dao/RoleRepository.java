@@ -7,5 +7,5 @@ import vn.tity.web_ban_sach_Spring_boot_Backend.entity.Role;
 
 @RepositoryRestResource(path = "role")
 public interface RoleRepository extends JpaRepository<Role, Integer> {
-        
+        public Role findByRoleName(int roleName);
 }
