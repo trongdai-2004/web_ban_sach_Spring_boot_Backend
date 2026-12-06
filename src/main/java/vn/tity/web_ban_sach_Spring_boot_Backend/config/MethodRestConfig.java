@@ -7,7 +7,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.data.rest.core.config.RepositoryRestConfiguration;
 import org.springframework.data.rest.webmvc.config.RepositoryRestConfigurer;
 import org.springframework.http.HttpMethod;
-import org.springframework.web.client.RestTemplate;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import vn.tity.web_ban_sach_Spring_boot_Backend.entity.Category;
 import vn.tity.web_ban_sach_Spring_boot_Backend.entity.User;
@@ -15,13 +14,14 @@ import vn.tity.web_ban_sach_Spring_boot_Backend.entity.User;
 @Configuration
 public class MethodRestConfig implements RepositoryRestConfigurer {
 
-    private String url = "http://localhost:3000";
     @Autowired
     private EntityManager entityManager;
 
     @Override
-    public void configureRepositoryRestConfiguration(RepositoryRestConfiguration config, CorsRegistry cors) {
-        // Cho phép trả về id
+    public void configureRepositoryRestConfiguration(
+            RepositoryRestConfiguration config, CorsRegistry cors) {
+
+        // Cho phép trả về ID của tất cả Entity
         config.exposeIdsFor(
                 entityManager.getMetamodel()
                         .getEntities()
@@ -30,47 +30,34 @@ public class MethodRestConfig implements RepositoryRestConfigurer {
                         .toArray(Class[]::new)
         );
 
-// config.exposeIdsFor(TheLoai.class);
-        // CORS configuration
-        cors.addMapping("/**")
-                .allowedOrigins(url)
-                .allowedMethods("GET", "POST", "PUT", "DELETE");
-
-        // chặn các phương thức
+        // Chặn các phương thức thay đổi dữ liệu Category
         HttpMethod[] disableMethod = {
                 HttpMethod.POST,
                 HttpMethod.PUT,
                 HttpMethod.PATCH,
-                HttpMethod.DELETE,
+                HttpMethod.DELETE
         };
 
-//        config.exposeIdsFor(Category.class);
+        disableHttpMethod(Category.class, config, disableMethod);
 
-//        config.exposeIdsFor(
-//                entityManager
-//                        .getMetamodel()
-//                        .getEntities()
-//                        .stream()
-//                        .map(Type::getJavaType)
-//                        .toArray(Class[]::new)
-//        );
+        // Không cho phép xóa User
+        HttpMethod[] deleteMethod = {
+                HttpMethod.DELETE
+        };
 
-       disableHttpMethod(Category.class,config, disableMethod);
-       HttpMethod[] deleteMethod = {
-              HttpMethod.DELETE,
-      };
-   disableHttpMethod(User.class,config, deleteMethod);
-
+        disableHttpMethod(User.class, config, deleteMethod);
     }
 
-    private void   disableHttpMethod( Class c ,
-                                  RepositoryRestConfiguration config,
-                                  HttpMethod[] methods
-                                ) {
+    private void disableHttpMethod(
+            Class<?> c,
+            RepositoryRestConfiguration config,
+            HttpMethod[] methods) {
+
         config.getExposureConfiguration()
                 .forDomainType(c)
-                .withItemExposure((metdata, httpMethods) ->  httpMethods.disable(methods))
-                .withCollectionExposure((metdata, httpMethods) ->  httpMethods.disable(methods));
-
+                .withItemExposure((metadata, httpMethods) ->
+                        httpMethods.disable(methods))
+                .withCollectionExposure((metadata, httpMethods) ->
+                        httpMethods.disable(methods));
     }
 }

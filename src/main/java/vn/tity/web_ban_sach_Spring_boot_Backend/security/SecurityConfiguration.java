@@ -7,11 +7,15 @@ import org.springframework.security.authentication.dao.DaoAuthenticationProvider
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.web.cors.CorsConfiguration;
 import vn.tity.web_ban_sach_Spring_boot_Backend.service.UserService;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
+
+import java.util.Arrays;
+
 @Configuration
 public class SecurityConfiguration {
 
@@ -29,13 +33,23 @@ public class SecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(
                 configurer->configurer
-                        .requestMatchers(HttpMethod.GET, "/book").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/book/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/image").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/imag/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/user").hasAnyAuthority("ADMIN", "CUSTOMER")
-                        .requestMatchers(HttpMethod.POST, "/account/register").permitAll()
+                        .requestMatchers(HttpMethod.GET,  Endpoints.PUBLIC_GET_ENDPOINS).permitAll()
+
+                        .requestMatchers(HttpMethod.POST, Endpoints.PUBLIC_POST_ENDPOINS).permitAll()
+
+
+                        .requestMatchers(HttpMethod.GET, Endpoints.ADMIN_GET_ENDPOINS).hasAnyAuthority("ADMIN")
         );
+
+        http.cors(cors -> {
+            cors.configurationSource(request -> {
+                CorsConfiguration corsConfig = new CorsConfiguration();
+                corsConfig.addAllowedOrigin(Endpoints.front_end_host);
+                corsConfig.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE"));
+                corsConfig.addAllowedHeader("*");
+                return corsConfig;
+            });
+        });
 
         http.httpBasic(Customizer.withDefaults());
 
