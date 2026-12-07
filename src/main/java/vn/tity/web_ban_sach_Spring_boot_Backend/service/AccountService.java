@@ -8,13 +8,17 @@ import vn.tity.web_ban_sach_Spring_boot_Backend.dao.UserRepository;
 import vn.tity.web_ban_sach_Spring_boot_Backend.entity.Message;
 import vn.tity.web_ban_sach_Spring_boot_Backend.entity.User;
 
+import java.util.UUID;
+
 @Service
 public class AccountService {
     @Autowired
     private BCryptPasswordEncoder passwordEncoder;
-
     @Autowired
     private UserRepository userRepository;
+
+    @Autowired
+    private EmailService emailService;
 
     public ResponseEntity <?>registerUser (User user){
             // kiểm tra tên đăng nhập
@@ -30,13 +34,36 @@ public class AccountService {
         // mã hóa mật khẩu
         String encryptPassword = passwordEncoder.encode(user.getPassword());
         user.setPassword(encryptPassword);
+        //Gán và gửi thông tin kích hoạt
+
+        user.setActivationCode(generateActivationCode());
+        user.setActivated(false);
 
 
         // lưu người dùng vào csdl
 
         User userSuccessfully =  userRepository.save(user);
 
+        // gửi email cho người dùng để họ kích hoạt
+        sendActivationEmail(user.getEmail(), user.getActivationCode());
+
         return ResponseEntity.ok("Đăng ký thành công");
     }
+
+    private String generateActivationCode(){
+
+        // tạo mã ngẫu nhiên
+        return UUID.randomUUID().toString();
+    }
+
+    private void sendActivationEmail(String email, String activationCode){
+        String subject = "kích hoạt tài khoản của bạn tại web bán sách ";
+        String text = "Vui lòng sử dụng mã sau để kích hoạt cho tài khoản <"+email+">:<br/> <h1>" +activationCode + "</h1>";
+        emailService.sendMessage("ctdai2004cd@gmail.com",  email, subject, text);
+
+
+
+    }
+
 
 }

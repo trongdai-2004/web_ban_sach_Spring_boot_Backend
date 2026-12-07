@@ -11,7 +11,7 @@ public class Endpoints {
             "/image",
             "/image/**",
             "/user/search/existsByUserName",
-            "/user/search/existsByUserName",
+            "/user/search/existsByEmail",
 
     };
 
