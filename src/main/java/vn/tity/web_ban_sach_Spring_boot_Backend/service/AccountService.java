@@ -59,7 +59,35 @@ public class AccountService {
     private void sendActivationEmail(String email, String activationCode){
         String subject = "kích hoạt tài khoản của bạn tại web bán sách ";
         String text = "Vui lòng sử dụng mã sau để kích hoạt cho tài khoản <"+email+">:<br/> <h1>" +activationCode + "</h1>";
+
+        text+="<br/> Click vào đường link để kích hoạt tài khoản: ";
+        String url = "http://localhost:3000/activate/"+email+"/"+activationCode;
+        text+=("<br/> <a href ="+url+">"+url+"</> ");
         emailService.sendMessage("ctdai2004cd@gmail.com",  email, subject, text);
+
+
+
+    }
+
+
+    public ResponseEntity <?>accountActivation (String email, String activationCode){
+        User user = userRepository.findByEmail(email);
+
+        if(user == null){
+            return ResponseEntity.badRequest().body(new Message("người dùng không tồn tại"));
+        }
+        if(user.isActivated()){
+            return ResponseEntity.badRequest().body(new Message("Tài khoản đã được kích hoạt"));
+        }
+
+        if(activationCode.equals(user.getActivationCode())){
+            user.setActivated(true);
+            userRepository.save(user);
+
+            return ResponseEntity.ok("kích hoạt tài khoản thành công!");
+        }else {
+            return ResponseEntity.badRequest().body(new Message("Mã kích hoạt không chính xác"));
+        }
 
 
 

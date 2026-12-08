@@ -14,4 +14,8 @@ public interface UserRepository extends JpaRepository<User, Integer> {
 
     public User findByUserName(@Param("userName") String userName);
 
+
+    public User findByEmail(@Param("email") String email);
+
+
 }

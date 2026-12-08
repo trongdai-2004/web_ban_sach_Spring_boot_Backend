@@ -39,6 +39,8 @@ public class SecurityConfiguration {
 
 
                         .requestMatchers(HttpMethod.GET, Endpoints.ADMIN_GET_ENDPOINS).hasAnyAuthority("ADMIN")
+
+
         );
 
         http.cors(cors -> {

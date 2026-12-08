@@ -22,4 +22,12 @@ public class AccountController {
         return response;
     }
 
+
+    @GetMapping("/activate")
+    public ResponseEntity<?>accountActivation(@RequestParam String email,  @RequestParam String activationCode){
+        ResponseEntity<?> response = accountService.accountActivation(email,activationCode);
+
+        return response;
+    }
+
 }
