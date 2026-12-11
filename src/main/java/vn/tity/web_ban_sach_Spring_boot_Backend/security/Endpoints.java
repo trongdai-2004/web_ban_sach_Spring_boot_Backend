@@ -19,6 +19,8 @@ public class Endpoints {
 
     public static final String [] PUBLIC_POST_ENDPOINS ={
             "/account/register",
+            "/account/login",
+
 
     };
 
