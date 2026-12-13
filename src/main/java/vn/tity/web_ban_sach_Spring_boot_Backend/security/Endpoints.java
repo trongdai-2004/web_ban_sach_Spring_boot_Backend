@@ -32,6 +32,13 @@ public class Endpoints {
     };
 
 
+    public static final String [] ADMIN_POST_ENDPOINS ={
+            "/book",
+
+
+    };
+
+
 
 
 }
