@@ -7,28 +7,52 @@ import io.jsonwebtoken.impl.crypto.MacProvider;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
 import jakarta.websocket.Decoder;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
+import vn.tity.web_ban_sach_Spring_boot_Backend.entity.Role;
+import vn.tity.web_ban_sach_Spring_boot_Backend.entity.User;
 
 import java.security.Key;
-import java.util.Base64;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
+import java.util.*;
 import java.util.function.Function;
 
 @Component
 public class JwtService {
     public static final String SECRET = "a7f3c9e2b8d14f605e9a2c7d3b6f814c9e5a0d2b7f3c6a184d9e2b5f7c0a631e";
 
+    @Autowired
+    private UserService userService;
 
     // tạo jwwt dựa trên userName
      public String generateToken(String userName){
          Map<String,Object>claims = new HashMap<>();
-          claims.put("isAdmin", true);
+         User user = userService.findByUsername(userName);
 
-              claims.put("x", "ABC");
+         boolean isAdmin = false;
+         boolean isStaff = false;
+         boolean isUser = false;
+         if(user!=null && user.getListRole().size()>0){
+           List<Role> list =  user.getListRole();
+           for (Role q: list){
+               if(q.getRoleName().equals("ADMIN")){
+                    isAdmin = true;
+               }
 
+               if(q.getRoleName().equals("STAFF")){
+                    isStaff = true;
+               }
+
+               if(q.getRoleName().equals("USER")){
+                   isUser = true;
+               }
+           }
+             claims.put("isAdmin", isAdmin);
+             claims.put("isStaff", isStaff);
+             claims.put("isUser", isUser);
+
+
+         }
          return createToken (claims, userName);
      }
 

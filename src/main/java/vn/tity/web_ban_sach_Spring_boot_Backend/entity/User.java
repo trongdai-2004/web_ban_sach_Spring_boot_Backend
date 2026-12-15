@@ -35,6 +35,11 @@ public class User {
     @Column(name = "activation_code")
     private String activationCode;
 
+    @Column(name = "avatar",columnDefinition = "LONGTEXT")
+    @Lob
+    private String avatar;
+
+
     public int getUserID() {
         return userID;
     }

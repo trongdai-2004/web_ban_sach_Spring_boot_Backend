@@ -38,7 +38,7 @@ public class UserServiceImpl implements UserService{
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
 
-        User user = userRepository.findByUserName(username);
+        User user = findByUsername(username);
         if(user == null){
             throw new UsernameNotFoundException("tài khoản không tồn tại");
 
